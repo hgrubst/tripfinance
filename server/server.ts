@@ -2,7 +2,7 @@ import * as Hapi from "@hapi/hapi";
 import { getLogger } from "log4js";
 import { categoryPlugin } from "./category/hapi/plugin";
 import { initLog4js } from "./common/log/log4js";
-import { initDb } from "./common/mongoose/mongoose";
+import { initMongoose } from "./common/mongoose/mongoose";
 
 
 const log = getLogger('server')
@@ -12,7 +12,7 @@ const init = async () => {
 
     initLog4js();
 
-    await initDb();
+    await initMongoose();
 
     const server = Hapi.server({
         port: 3000,
