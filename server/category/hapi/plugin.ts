@@ -8,13 +8,13 @@ export const categoryPlugin = {
     register: async function (server: Server, options: any) {
 
         server.route({
-            path: "/category/list",
+            path: "/api/category",
             method: "GET",
             handler: categoryHandlers.list
         })
 
         server.route({
-            path: "/category",
+            path: "/api/category",
             method: "POST",
             handler: categoryHandlers.create,
             options: {
@@ -26,7 +26,7 @@ export const categoryPlugin = {
             }
         })
         server.route({
-            path: "/category/{id}",
+            path: "/api/category/{id}",
             method: "PUT",
             handler: categoryHandlers.update,
             options: {
