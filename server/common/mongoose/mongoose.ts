@@ -10,6 +10,10 @@ const debug = true
 const mongooseOptions: ConnectOptions = {
     autoIndex: true,
 }
+set('toObject', {
+    getters: true //always include virtuals,
+})
+
 
 //do not pluralize collection names, but still keep them lowercased
 pluralize((modelName) => modelName.toLocaleLowerCase());

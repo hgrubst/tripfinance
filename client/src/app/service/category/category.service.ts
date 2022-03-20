@@ -12,4 +12,8 @@ export class CategoryService {
   getCategories() {
     return this.http.get<Category[]>("/api/category")
   }
+
+  createCategory(category: Category) {
+    return this.http.post<Category>("/api/category", category)
+  }
 }
