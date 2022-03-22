@@ -50,6 +50,14 @@ export const financePlugin = {
         })
 
 
+
+        server.route({
+            path: "/api/finance/transactionImport",
+            method: "GET",
+            handler: transactionImportHandlers.list
+        })
+
+
         server.route({
             path: "/api/finance/transactionImport",
             method: "POST",

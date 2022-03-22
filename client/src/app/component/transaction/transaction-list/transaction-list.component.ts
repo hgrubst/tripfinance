@@ -27,14 +27,4 @@ export class TransactionListComponent implements OnInit {
     this.transactionService.getTransactions().pipe(first()).subscribe(cat => this.transactions = cat)
   }
 
-  async onFileSelected(event: any) {
-    if (!event) {
-      return;
-    }
-
-    let file : File = event.srcElement.files[0];
-    const bankImport = await this.transactionImportService.importTransactions(file);
-
-    alert(`File imported successfully ${bankImport.importedCount} transactions imported, ${bankImport.duplicatedCount} duplicates`)
-  }
 }

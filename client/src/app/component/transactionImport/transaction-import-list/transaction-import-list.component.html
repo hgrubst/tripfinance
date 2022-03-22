@@ -2,6 +2,9 @@
 
 <div class="mb-3">
         <button (click)="onRefreshClicked()" class="btn btn-secondary"><i class="bi-arrow-clockwise"></i> Refresh</button>
+        <label class="ms-3 btn btn-primary bi-upload" > Import File
+            <input type="file" class="d-none form-control" (change)="onFileSelected($event);" accept="text/csv" placeholder="Import">
+        </label>
 </div>
 
 <table class="table table-striped">
@@ -16,7 +19,7 @@
     <tbody>
         <tr *ngFor="let transactionImport of transactionImports">
             <td>{{transactionImport.id}}</td>
-            <td>{{transactionImport.importedOn | date}}</td>
+            <td>{{transactionImport.importedOn | date:'medium'}}</td>
             <td>{{transactionImport.importedCount}}/{{transactionImport.processedCount}}</td>
             <td>{{transactionImport.duplicatedCount}}</td>
         </tr>
