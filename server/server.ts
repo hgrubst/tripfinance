@@ -1,6 +1,6 @@
 import * as Hapi from "@hapi/hapi";
 import { getLogger } from "log4js";
-import { categoryPlugin } from "./category/hapi/plugin";
+import { financePlugin } from "./finance/hapi/financePlugin";
 import { initLog4js } from "./common/log/log4js";
 import { initMongoose } from "./common/mongoose/mongoose";
 
@@ -19,7 +19,7 @@ const init = async () => {
         host: 'localhost'
     });
 
-    await server.register({ plugin: categoryPlugin })
+    await server.register({ plugin: financePlugin })
 
 
     await server.start();

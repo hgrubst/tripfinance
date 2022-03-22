@@ -1,0 +1,36 @@
+<h1 class="mb-5">Category List</h1>
+
+<div class="mb-3">
+    <button (click)="onRefreshClicked()" class="btn btn-secondary"><i class="bi-arrow-clockwise"></i> Refresh
+        Category
+    </button>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th class="col-3">Id</th>
+            <th>Date</th>
+            <th>Amount</th>
+            <th>Account Number</th>
+            <th>Type</th>
+            <th>Details</th>
+            <th>Balance</th>
+            <th>Category</th>
+            <th>Merchant Name</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr *ngFor="let transaction of transactions">
+            <td>{{transaction.id}}</td>
+            <td>{{transaction.date}}</td>
+            <td>{{transaction.amount}}</td>
+            <td>{{transaction.accountNumber}}</td>
+            <td>{{transaction.transactionType}}</td>
+            <td>{{transaction.transactionDetails}}</td>
+            <td>{{transaction.balance}}</td>
+            <td>{{transaction.category}}</td>
+            <td>{{transaction.merchantName}}</td>
+        </tr>
+    </tbody>
+</table>

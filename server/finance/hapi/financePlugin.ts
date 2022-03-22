@@ -1,20 +1,21 @@
 import { Server } from "@hapi/hapi";
-import * as categoryHandlers from './handlers';
-import * as Joi from 'joi'
+import * as Joi from 'joi';
+import * as categoryHandlers from './categoryHandlers';
+import * as transactionHandlers from './transactionHandlers';
 
-export const categoryPlugin = {
-    name: 'category',
+export const financePlugin = {
+    name: 'finance',
     version: '1.0.0',
     register: async function (server: Server, options: any) {
 
         server.route({
-            path: "/api/category",
+            path: "/api/finance/category",
             method: "GET",
             handler: categoryHandlers.list
         })
 
         server.route({
-            path: "/api/category",
+            path: "/api/finance/category",
             method: "POST",
             handler: categoryHandlers.create,
             options: {
@@ -26,7 +27,7 @@ export const categoryPlugin = {
             }
         })
         server.route({
-            path: "/api/category/{id}",
+            path: "/api/finance/category/{id}",
             method: "PUT",
             handler: categoryHandlers.update,
             options: {
@@ -37,5 +38,12 @@ export const categoryPlugin = {
                 }
             }
         })
+
+        server.route({
+            path: "/api/finance/transaction",
+            method: "GET",
+            handler: transactionHandlers.list
+        })
+
     }
 };

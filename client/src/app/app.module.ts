@@ -10,12 +10,16 @@ import { CategoryListComponent } from './component/category/category-list/catego
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { CategoryEditComponent } from './component/category/category-edit/category-edit.component';
 import { ReactiveFormsModule } from '@angular/forms';
+import { TransactionListComponent } from './component/transaction/transaction-list/transaction-list.component';
+import { TransactionImportListComponent } from './component/transactionImport/transaction-import-list/transaction-import-list.component';
 @NgModule({
   declarations: [
     AppComponent,
     SidebarComponent,
     CategoryListComponent,
-    CategoryEditComponent
+    CategoryEditComponent,
+    TransactionListComponent,
+    TransactionImportListComponent
   ],
   imports: [
     BrowserModule,

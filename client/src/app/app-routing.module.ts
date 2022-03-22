@@ -1,6 +1,8 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { CategoryListComponent } from './component/category/category-list/category-list.component';
+import { TransactionListComponent } from './component/transaction/transaction-list/transaction-list.component';
+import { TransactionImportListComponent } from './component/transactionImport/transaction-import-list/transaction-import-list.component';
 
 const routes: Routes = [
 
@@ -10,6 +12,24 @@ const routes: Routes = [
       {
         path: "list",
         component: CategoryListComponent
+      }
+    ],
+  },
+  {
+    path: 'transaction',
+    children: [
+      {
+        path: "list",
+        component: TransactionListComponent
+      }
+    ],
+  },
+  {
+    path: 'transaction-import',
+    children: [
+      {
+        path: "list",
+        component: TransactionImportListComponent
       }
     ],
   },

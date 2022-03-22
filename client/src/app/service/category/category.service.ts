@@ -10,10 +10,10 @@ export class CategoryService {
   constructor(private http: HttpClient) { }
 
   getCategories() {
-    return this.http.get<Category[]>("/api/category")
+    return this.http.get<Category[]>("/api/finance/category")
   }
 
   createCategory(category: Category) {
-    return this.http.post<Category>("/api/category", category)
+    return this.http.post<Category>("/api/finance/category", category)
   }
 }
