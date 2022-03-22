@@ -7,7 +7,6 @@ export enum TransactionImportStatus {
 }
 
 export interface FileTransaction {
-    _id: string,
     date: Date,
     amount: number,
     accountNumber: string,
@@ -17,17 +16,22 @@ export interface FileTransaction {
     category: string, //the category in the file, different to the categories defined in the app
     merchantName: string,
     status: TransactionImportStatus,
-    transactionId: string
+    transactionId: string | undefined
 }
 
 export interface ITransactionImport {
     _id: string,
     importedOn: Date,
-    fileTransactions: FileTransaction[]
+    fileTransactions: FileTransaction[],
+    parseErrors: any[],
+    processedCount: number
+    duplicatedCount: number
+    importedCount: number
 }
 
 const schema = new Schema<ITransactionImport>({
     _id: { type: String, default: uuid.v4 },
+    importedOn: Date,
     fileTransactions: [new Schema({
         amount: Number,
         accountNumber: String,
@@ -38,8 +42,18 @@ const schema = new Schema<ITransactionImport>({
         merchantName: String,
         status: { type: String, enum: TransactionImportStatus },
         transactionId: String
-    }, { _id: false })]
-});
+    }, { _id: false })],
+    parseErrors: Schema.Types.Mixed,
+}, { timestamps: true, optimisticConcurrency: true });
 
+schema.virtual('processedCount').get(function (this: ITransactionImport) {
+    return ((this.fileTransactions ?? [])).length
+})
+schema.virtual('duplicatedCount').get(function (this: ITransactionImport) {
+    return (this.fileTransactions ?? []).filter(t => t.status === TransactionImportStatus.DUP).length
+})
+schema.virtual('importedCount').get(function (this: ITransactionImport) {
+    return (this.fileTransactions ?? []).filter(t => t.status === TransactionImportStatus.IMPORTED).length
+})
 
 export const TransactionImport = model<ITransactionImport>('TransactionImport', schema);

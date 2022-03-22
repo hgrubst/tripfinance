@@ -1,15 +1,17 @@
 <h1 class="mb-5">Category List</h1>
 
 <div class="mb-3">
-    <button (click)="onRefreshClicked()" class="btn btn-secondary"><i class="bi-arrow-clockwise"></i> Refresh
-        Category
-    </button>
+        <button (click)="onRefreshClicked()" class="btn btn-secondary"><i class="bi-arrow-clockwise"></i> Refresh
+            Category
+        </button>
+        <label class="ms-3 btn btn-primary bi-upload" > Import File
+            <input type="file" class="d-none form-control" (change)="onFileSelected($event);" accept="text/csv" placeholder="Import">
+        </label>
 </div>
 
 <table class="table table-striped">
     <thead>
         <tr>
-            <th class="col-3">Id</th>
             <th>Date</th>
             <th>Amount</th>
             <th>Account Number</th>
@@ -22,8 +24,7 @@
     </thead>
     <tbody>
         <tr *ngFor="let transaction of transactions">
-            <td>{{transaction.id}}</td>
-            <td>{{transaction.date}}</td>
+            <td>{{transaction.date | date}}</td>
             <td>{{transaction.amount}}</td>
             <td>{{transaction.accountNumber}}</td>
             <td>{{transaction.transactionType}}</td>

@@ -5,6 +5,7 @@ import { ICategory } from './category';
 
 export interface ITransaction {
     _id: string,
+    readonly id?: string,
     date: Date,
     amount: number,
     accountNumber: string,
@@ -26,7 +27,7 @@ const schema = new Schema<ITransaction>({
     balance: Number,
     categoryId: String,
     merchantName: String,
-});
+}, { timestamps: true, optimisticConcurrency: true });
 
 //joins
 schema.virtual('category', { ref: 'Category', localField: 'categoryId', foreignField: '_id', justOne: true, get: getOrUndefined })

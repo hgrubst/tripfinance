@@ -21,5 +21,8 @@ export interface FileTransaction {
 export interface TransactionImport {
     id: string,
     importedOn: Date,
-    fileTransactions: FileTransaction[]
+    fileTransactions: FileTransaction[],
+    processedCount: number
+    duplicatedCount: number
+    importedCount: number
 }

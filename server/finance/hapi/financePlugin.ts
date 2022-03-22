@@ -1,7 +1,11 @@
 import { Server } from "@hapi/hapi";
 import * as Joi from 'joi';
+import { getLogger } from "log4js";
 import * as categoryHandlers from './categoryHandlers';
 import * as transactionHandlers from './transactionHandlers';
+import * as transactionImportHandlers from './transactionImportHandlers';
+
+const log = getLogger("category.finance.financePlugin")
 
 export const financePlugin = {
     name: 'finance',
@@ -43,6 +47,21 @@ export const financePlugin = {
             path: "/api/finance/transaction",
             method: "GET",
             handler: transactionHandlers.list
+        })
+
+
+        server.route({
+            path: "/api/finance/transactionImport",
+            method: "POST",
+            handler: transactionImportHandlers.importTransactions,
+            options: {
+                response: {
+                    failAction: async function (request, h, err) {
+                        log.error("Fail Action Error Handling : ", err)
+                        throw err;
+                    }
+                }
+            }
         })
 
     }
