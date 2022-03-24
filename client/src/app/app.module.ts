@@ -9,9 +9,10 @@ import { CategoryListComponent } from './component/category/category-list/catego
 
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { CategoryEditComponent } from './component/category/category-edit/category-edit.component';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TransactionListComponent } from './component/transaction/transaction-list/transaction-list.component';
 import { TransactionImportListComponent } from './component/transactionImport/transaction-import-list/transaction-import-list.component';
+import { ReportComponent } from './component/report/report/report.component';
 @NgModule({
   declarations: [
     AppComponent,
@@ -19,13 +20,15 @@ import { TransactionImportListComponent } from './component/transactionImport/tr
     CategoryListComponent,
     CategoryEditComponent,
     TransactionListComponent,
-    TransactionImportListComponent
+    TransactionImportListComponent,
+    ReportComponent
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
     HttpClientModule,
     ReactiveFormsModule,
+    FormsModule,
     ModalModule.forRoot()
 
   ],

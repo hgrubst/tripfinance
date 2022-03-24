@@ -90,16 +90,34 @@ export async function importTransactions(request: Request, h: ResponseToolkit) {
         const merchantName = parsedTransaction.merchantName;
 
         //check for duplicate
+        //caution, between exports it looks like merchant, balance could change so we dont include them in the dup search
+        //because of this we could potentially catch transactions that look the same but are legitimitely different.
+        //we check merchangt and balance after the dup search. if they are similar it is marked as dup. if not still import the 
+        //transaction and mark it as potential dup
         const existingTransaction = await Transaction.findOne({
             date,
             amount,
             accountNumber,
             transactionType,
             transactionDetails,
-            balance,
-            category,
-            merchantName,
         })
+
+        let confirmedDuplicate = false
+        if (existingTransaction) {
+            if ((existingTransaction.merchantName === merchantName && existingTransaction.balance === balance) ||
+                existingTransaction.duplicates?.some(dup =>
+                    moment(dup.date).isSame(date) &&
+                    dup.amount === amount &&
+                    dup.accountNumber === accountNumber &&
+                    dup.transactionType === transactionType &&
+                    dup.transactionDetails === transactionDetails &&
+                    dup.balance === balance &&
+                    dup.category === category &&
+                    dup.merchantName === merchantName
+                )) {
+                confirmedDuplicate = true
+            }
+        }
 
         const fileTransaction: FileTransaction = {
             date,
@@ -110,11 +128,11 @@ export async function importTransactions(request: Request, h: ResponseToolkit) {
             balance,
             category,
             merchantName,
-            status: existingTransaction ? TransactionImportStatus.DUP : TransactionImportStatus.IMPORTED,
+            status: confirmedDuplicate ? TransactionImportStatus.DUP : (existingTransaction ? TransactionImportStatus.IMPORTED_POTENTIAL_DUP : TransactionImportStatus.IMPORTED),
             transactionId: undefined
         }
 
-        if (!existingTransaction) {
+        if (!confirmedDuplicate) {
             //create a transaction
             const transaction = new Transaction({
                 date,
@@ -123,9 +141,15 @@ export async function importTransactions(request: Request, h: ResponseToolkit) {
                 transactionType,
                 transactionDetails,
                 balance,
-                category: undefined,
+                categoryId: undefined,
+                importCategory: category,
                 merchantName,
             })
+
+            if (existingTransaction) {
+                transaction.potentialDuplicateOfTransactionId = existingTransaction.id
+            }
+
             transactionsToSave.push(transaction);
 
             fileTransaction.transactionId = transaction._id

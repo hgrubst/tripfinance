@@ -1,11 +1,21 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { CategoryListComponent } from './component/category/category-list/category-list.component';
+import { ReportComponent } from './component/report/report/report.component';
 import { TransactionListComponent } from './component/transaction/transaction-list/transaction-list.component';
 import { TransactionImportListComponent } from './component/transactionImport/transaction-import-list/transaction-import-list.component';
 
 const routes: Routes = [
 
+  {
+    path: 'report',
+    children: [
+      {
+        path: "main",
+        component: ReportComponent
+      }
+    ],
+  },
   {
     path: 'category',
     children: [

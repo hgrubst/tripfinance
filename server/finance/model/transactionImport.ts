@@ -3,6 +3,7 @@ import * as uuid from 'uuid';
 
 export enum TransactionImportStatus {
     IMPORTED = "IMPORTED",
+    IMPORTED_POTENTIAL_DUP = "IMPORTED_POTENTIAL_DUP",
     DUP = "DUP"
 }
 
@@ -26,6 +27,7 @@ export interface ITransactionImport {
     parseErrors: any[],
     processedCount: number
     duplicatedCount: number
+    importedPotentialDupCount: number
     importedCount: number
 }
 
@@ -33,6 +35,7 @@ const schema = new Schema<ITransactionImport>({
     _id: { type: String, default: uuid.v4 },
     importedOn: Date,
     fileTransactions: [new Schema({
+        date: Date,
         amount: Number,
         accountNumber: String,
         transactionType: String,
@@ -51,6 +54,9 @@ schema.virtual('processedCount').get(function (this: ITransactionImport) {
 })
 schema.virtual('duplicatedCount').get(function (this: ITransactionImport) {
     return (this.fileTransactions ?? []).filter(t => t.status === TransactionImportStatus.DUP).length
+})
+schema.virtual('importedPotentialDupCount').get(function (this: ITransactionImport) {
+    return (this.fileTransactions ?? []).filter(t => t.status === TransactionImportStatus.IMPORTED_POTENTIAL_DUP).length
 })
 schema.virtual('importedCount').get(function (this: ITransactionImport) {
     return (this.fileTransactions ?? []).filter(t => t.status === TransactionImportStatus.IMPORTED).length

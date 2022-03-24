@@ -1,6 +1,7 @@
 
 export enum TransactionImportStatus {
     IMPORTED = "IMPORTED",
+    IMPORTED_POTENTIAL_DUP = "IMPORTED_POTENTIAL_DUP",
     DUP = "DUP"
 }
 
@@ -24,5 +25,6 @@ export interface TransactionImport {
     fileTransactions: FileTransaction[],
     processedCount: number
     duplicatedCount: number
+    importedPotentialDupCount: number
     importedCount: number
 }

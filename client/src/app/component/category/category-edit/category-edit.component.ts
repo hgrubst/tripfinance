@@ -17,7 +17,7 @@ export class CategoryEditComponent implements OnInit {
 
   categoryForm!: FormGroup;
 
-  constructor(private categoryService: CategoryService, private modal : BsModalRef) { }
+  constructor(private categoryService: CategoryService, private modal: BsModalRef) { }
 
 
   ngOnInit(): void {
@@ -30,7 +30,7 @@ export class CategoryEditComponent implements OnInit {
 
   onFormSubmit() {
     if (this.categoryForm.valid) {
-      this.categoryService.createCategory(this.categoryForm.value).subscribe(()=>{
+      this.categoryService.createCategory(this.categoryForm.value).then(() => {
         this.modal.hide()
       })
     }

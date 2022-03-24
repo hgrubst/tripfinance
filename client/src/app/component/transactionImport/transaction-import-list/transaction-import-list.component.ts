@@ -32,7 +32,7 @@ export class TransactionImportListComponent implements OnInit {
     let file: File = event.srcElement.files[0];
     const bankImport = await this.transactionImportService.importTransactions(file);
 
-    alert(`File imported successfully ${bankImport.importedCount} transactions imported, ${bankImport.duplicatedCount} duplicates`)
+    alert(`File imported successfully ${bankImport.importedCount} transactions imported, ${bankImport.importedPotentialDupCount} transactions potential dups, ${bankImport.duplicatedCount} duplicates`)
     this.onRefreshClicked()
   }
 

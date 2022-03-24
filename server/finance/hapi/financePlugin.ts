@@ -36,6 +36,9 @@ export const financePlugin = {
             handler: categoryHandlers.update,
             options: {
                 validate: {
+                    params: Joi.object({
+                        id: Joi.string().uuid()
+                    }),
                     payload: Joi.object({
                         name: Joi.string().required()
                     })
@@ -46,7 +49,56 @@ export const financePlugin = {
         server.route({
             path: "/api/finance/transaction",
             method: "GET",
-            handler: transactionHandlers.list
+            handler: transactionHandlers.list,
+            options: {
+                validate: {
+                    query: Joi.object({
+                        potentialDups: Joi.boolean()
+                    })
+                }
+            }
+        })
+
+        server.route({
+            path: "/api/finance/transaction/{id}/category",
+            method: "PUT",
+            handler: transactionHandlers.updateCategory,
+            options: {
+                validate: {
+                    params: Joi.object({
+                        id: Joi.string().uuid()
+                    }),
+                    payload: Joi.object({
+                        categoryId: Joi.string().uuid()
+                    })
+                }
+            }
+        })
+
+        server.route({
+            path: "/api/finance/transaction/{id}/deleteConfirmedDup",
+            method: "DELETE",
+            handler: transactionHandlers.deleteConfirmedDup,
+            options: {
+                validate: {
+                    params: Joi.object({
+                        id: Joi.string().uuid()
+                    })
+                }
+            }
+        })
+
+        server.route({
+            path: "/api/finance/transaction/{id}/markConfirmedNotDup",
+            method: "PUT",
+            handler: transactionHandlers.markConfirmedNotDup,
+            options: {
+                validate: {
+                    params: Joi.object({
+                        id: Joi.string().uuid()
+                    })
+                }
+            }
         })
 
 

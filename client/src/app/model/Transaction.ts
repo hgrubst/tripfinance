@@ -11,4 +11,16 @@ export interface Transaction {
     categoryId: string,
     category: Category,
     merchantName: string,
+    potentialDuplicateOfTransactionId?: string,
+    potentialDuplicateOfTransaction?: Transaction
+    duplicates: {
+        date: Date,
+        amount: Number,
+        accountNumber: String,
+        transactionType: String,
+        transactionDetails: String,
+        balance: Number,
+        category: String,
+        merchantName: String,
+    }[]
 }

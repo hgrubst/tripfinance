@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { first } from 'rxjs';
 import { Category } from 'src/app/model/Category';
 import { CategoryService } from 'src/app/service/category/category.service';
 import { CategoryEditComponent } from '../category-edit/category-edit.component';
@@ -18,25 +17,25 @@ export class CategoryListComponent implements OnInit {
 
   ngOnInit(): void {
 
-    this.categoryService.getCategories().pipe(first()).subscribe(cat => this.categories = cat)
+    this.categoryService.getCategories().then(cat => this.categories = cat)
 
   }
 
   onAddCategoryClicked() {
     const modal = this.modalService.show(CategoryEditComponent, {
-      class : "modal-lg",
+      class: "modal-lg",
       initialState: {
         category: undefined
       }
     })
 
-    modal.onHide?.subscribe(()=>{
+    modal.onHide?.subscribe(() => {
       this.onRefreshClicked()
     })
   }
 
 
   onRefreshClicked() {
-    this.categoryService.getCategories().pipe(first()).subscribe(cat => this.categories = cat)
+    this.categoryService.getCategories().then(cat => this.categories = cat)
   }
 }

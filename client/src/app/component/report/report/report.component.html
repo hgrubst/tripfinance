@@ -1,0 +1,18 @@
+<h3>Transactions by category</h3>
+
+Since : <input type="date" [(ngModel)]="totalByCategoryDateFilter" (change)="generateReports()">
+{{totalByCategoryDateFilter|date : 'full'}}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Category</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr *ngFor="let kv of totalByCategoryReport | keyvalue">
+            <td>{{categoriesById[kv.key].name}}</td>
+            <td>${{kv.value.total}}</td>
+        </tr>
+    </tbody>
+</table>
