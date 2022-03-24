@@ -10,6 +10,7 @@ export interface Transaction {
     balance: number,
     categoryId: string,
     category: Category,
+    importCategory: string,
     merchantName: string,
     potentialDuplicateOfTransactionId?: string,
     potentialDuplicateOfTransaction?: Transaction

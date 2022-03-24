@@ -25,6 +25,7 @@
             <th>Details</th>
             <th>Balance</th>
             <th>Merchant Name</th>
+            <th>Import Category</th>
             <th>Category</th>
         </tr>
     </thead>
@@ -37,6 +38,7 @@
             <td>{{transaction.transactionDetails}}</td>
             <td>{{transaction.balance}}</td>
             <td>{{transaction.merchantName}}</td>
+            <td>{{transaction.importCategory}}</td>
             <td>
                 <select (change)="onCategorySelected(transaction.id, $event)" [ngModel]="transaction.categoryId">
                     <option [value]="category.id" *ngFor="let category of categories">

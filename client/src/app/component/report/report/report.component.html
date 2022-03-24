@@ -12,7 +12,7 @@ Since : <input type="date" [(ngModel)]="totalByCategoryDateFilter" (change)="gen
     <tbody>
         <tr *ngFor="let kv of totalByCategoryReport | keyvalue">
             <td>{{categoriesById[kv.key].name}}</td>
-            <td>${{kv.value.total}}</td>
+            <td>{{kv.value.total | currency}}</td>
         </tr>
     </tbody>
 </table>
