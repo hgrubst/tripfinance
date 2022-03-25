@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { filter, first } from 'rxjs';
+import { filter, orderBy, sortBy, sumBy, uniq, uniqBy, uniqWith } from 'lodash'
 import { Category } from 'src/app/model/Category';
 import { Transaction } from 'src/app/model/Transaction';
 import { CategoryService } from 'src/app/service/category/category.service';
 import { TransactionService } from 'src/app/service/transaction/transaction.service';
+import * as moment from 'moment';
 
 @Component({
   selector: 'app-report',
@@ -14,11 +15,33 @@ export class ReportComponent implements OnInit {
 
   transactions!: Transaction[];
 
-  totalByCategoryDateFilter !: Date
-  totalByCategoryReport!: { [categoryId: string]: { total: number } }
+  totalByCategoryFromDateFilter !: string
+  totalByCategoryToDateFilter !: string
+
+  minDateOfFilteredTransactions!: string
+  maxDateOfFilteredTransactions!: string
+  numberOfDaysInFilteredPeriod: number = 0
+
+  totalByCategoryReport!: {
+    lines: {
+      category: Category
+      total: number,
+      count: number,
+      dailyAvg: number
+    }[]
+
+    total: {
+      total: number,
+      count: number,
+      dailyAvg: number
+    }
+
+  }
+
 
   categoriesById!: { [id: string]: Category };
   categories!: Category[];
+
 
   constructor(private transactionService: TransactionService, private categoryService: CategoryService) {
 
@@ -37,21 +60,42 @@ export class ReportComponent implements OnInit {
   }
 
   generateReports() {
+    this.totalByCategoryReport = { lines: [], total: { total: 0, count: 0, dailyAvg: 0 } }
 
-
-
-    this.totalByCategoryReport = {}
-
-    let filteredTransactions = [...this.transactions]
-    if (this.totalByCategoryDateFilter) {
-      filteredTransactions = filteredTransactions.filter(t => new Date(t.date).getTime() >= new Date(this.totalByCategoryDateFilter).getTime())
+    let filteredTransactions = [...this.transactions].filter(t => !!t.category)
+    if (this.totalByCategoryFromDateFilter) {
+      filteredTransactions = filteredTransactions.filter(t => moment(t.date).isSameOrAfter(this.totalByCategoryFromDateFilter))
     }
-    const categories = filteredTransactions.map(t => t.categoryId)
+    if (this.totalByCategoryToDateFilter) {
+      filteredTransactions = filteredTransactions.filter(t => moment(t.date).isBefore(this.totalByCategoryToDateFilter))
+    }
+    filteredTransactions = orderBy(filteredTransactions, t => moment(t.date))
 
-    for (let c of categories) {
-      this.totalByCategoryReport[c] = {
-        total: filteredTransactions.filter(t => t.categoryId == c).reduce((prev, curr) => prev + curr.amount, 0)
-      }
+    this.minDateOfFilteredTransactions = filteredTransactions[0].date
+    this.maxDateOfFilteredTransactions = filteredTransactions[filteredTransactions.length - 1].date
+    this.numberOfDaysInFilteredPeriod = moment(this.maxDateOfFilteredTransactions).diff(this.minDateOfFilteredTransactions, 'days') + 1
+    
+    const transactionsCategories = uniqBy(filteredTransactions.map(t => t.category), c => c.id)
+    
+    for (let c of transactionsCategories) {
+      const categoryTransactions = orderBy(filteredTransactions.filter(t => t.categoryId === c.id), t => new Date(t.date))
+      const minDateOfCategoryTransactions = filteredTransactions[0].date
+      const maxDateOfCategoryTransactions = filteredTransactions[filteredTransactions.length - 1].date
+      const numberOfDaysInCategoryPeriod = moment(maxDateOfCategoryTransactions).diff(minDateOfCategoryTransactions, 'days') + 1
+
+      this.totalByCategoryReport.lines.push({
+        count: categoryTransactions.length,
+        category: c,
+        total: sumBy(categoryTransactions, t => t.amount),
+        dailyAvg: sumBy(categoryTransactions, t => t.amount) / (categoryTransactions.length === 0 ? 0 : numberOfDaysInCategoryPeriod)
+
+      })
+    }
+    this.totalByCategoryReport.lines.sort((a, b) => a.total - b.total)
+    this.totalByCategoryReport.total = {
+      count: filteredTransactions.length,
+      total: sumBy(filteredTransactions, t => t.amount),
+      dailyAvg: sumBy(filteredTransactions, t => t.amount) / (filteredTransactions.length === 0 ? 0 : this.numberOfDaysInFilteredPeriod)
     }
 
   }

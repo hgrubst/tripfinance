@@ -15,7 +15,7 @@ export async function list(request: Request, h: ResponseToolkit) {
         q.where("potentialDuplicateOfTransactionId").exists(true)
     }
 
-    q.populate("potentialDuplicateOfTransaction")
+    q.populate(["potentialDuplicateOfTransaction", "category"])
 
     const transactions = await q.sort({ date: -1 }).exec();
 

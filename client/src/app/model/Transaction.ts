@@ -2,7 +2,7 @@ import { Category } from "./Category";
 
 export interface Transaction {
     id: string,
-    date: Date,
+    date: string,
     amount: number,
     accountNumber: string,
     transactionType: string,
@@ -15,7 +15,7 @@ export interface Transaction {
     potentialDuplicateOfTransactionId?: string,
     potentialDuplicateOfTransaction?: Transaction
     duplicates: {
-        date: Date,
+        date: string,
         amount: Number,
         accountNumber: String,
         transactionType: String,
