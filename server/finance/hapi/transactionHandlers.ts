@@ -3,16 +3,33 @@ import { assert } from "console";
 import { getLogger } from "log4js";
 import { Category } from "../model/category";
 import { Transaction } from "../model/transaction";
+import * as _ from "lodash"
 
 const log = getLogger("category.finance.transactionHandlers")
 
-export async function list(request: Request, h: ResponseToolkit) {
+export async function search(request: Request, h: ResponseToolkit) {
 
     log.debug("Transaction list : ", request.query)
 
     const q = Transaction.find({})
     if (request.query.potentialDups === true) {
         q.where("potentialDuplicateOfTransactionId").exists(true)
+    }
+    if (_.isBoolean(request.query.uncategorised)) {
+        q.where("categoryId").exists(!request.query.uncategorised)
+    }
+    if (request.query.categoryId) {
+        q.where("categoryId").equals(request.query.categoryId)
+    }
+    if (_.isBoolean(request.query.ignore)) {
+        if (request.query.ignore) {
+            q.where("ignore").equals(true)
+        } else {
+            q.or([{ ignore: false }, { ignore: { $exists: false } }])
+        }
+    }
+    if (request.query.highlight === true) {
+        q.where("highlight").gt(0)
     }
 
     q.populate(["potentialDuplicateOfTransaction", "category"])
@@ -52,7 +69,7 @@ export async function deleteConfirmedDup(request: Request, h: ResponseToolkit) {
 
     await Promise.all([originalTransaction.save(), duplicateTransaction.delete()])
 
-    return duplicateTransaction
+    return duplicateTransaction.toObject()
 
 }
 
@@ -63,5 +80,29 @@ export async function markConfirmedNotDup(request: Request, h: ResponseToolkit) 
     transaction.potentialDuplicateOfTransactionId = undefined
     await transaction.save()
 
-    return transaction
+    return transaction.toObject()
+}
+
+export async function highlight(request: Request, h: ResponseToolkit) {
+    const transaction = await Transaction.findById(request.params.id).orFail();
+
+    const level = request.params.level as number
+    transaction.highlight = level
+    await transaction.save()
+
+    return transaction.toObject()
+}
+export async function ignore(request: Request, h: ResponseToolkit) {
+    return markTransactionIgnore(request.params.id, true)
+}
+export async function unIgnore(request: Request, h: ResponseToolkit) {
+    return markTransactionIgnore(request.params.id, false)
+}
+
+async function markTransactionIgnore(id: string, ignore: boolean) {
+    const transaction = await Transaction.findById(id).orFail();
+
+    transaction.ignore = ignore
+    await transaction.save()
+    return transaction.toObject()
 }

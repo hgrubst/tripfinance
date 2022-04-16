@@ -28,7 +28,9 @@ export interface ITransaction {
         balance: number,
         category: string,
         merchantName: string,
-    }[]
+    }[],
+    highlight: number,
+    ignore: boolean
 }
 
 const schema = new Schema<ITransaction>({
@@ -52,7 +54,9 @@ const schema = new Schema<ITransaction>({
         balance: Number,
         category: String,
         merchantName: String,
-    })] //the details of manually confirmed duplicate transactions 
+    })], //the details of manually confirmed duplicate transactions 
+    highlight: Number,
+    ignore: Boolean
 }, { timestamps: true, optimisticConcurrency: true });
 
 //joins

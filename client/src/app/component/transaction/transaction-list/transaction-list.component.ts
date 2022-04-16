@@ -17,6 +17,8 @@ export class TransactionListComponent implements OnInit {
   transactions!: Transaction[];
   categories!: Category[];
   showPotentialDupsOnly = false
+  showUncategorisedOnly = false
+  categoryId = ""
 
   constructor(private transactionService: TransactionService, private categoryService: CategoryService) { }
 
@@ -35,20 +37,46 @@ export class TransactionListComponent implements OnInit {
   }
 
   private searchTransactions() {
-    this.transactionService.getTransactions({ potentialDups: this.showPotentialDupsOnly }).then(cat => this.transactions = cat)
+    let filter = {
+      potentialDups: this.showPotentialDupsOnly,
+      uncategorised: this.showUncategorisedOnly ? true : undefined,
+      categoryId: this.categoryId || undefined
+    }
+    for (const key in filter) {
+      if (Object.prototype.hasOwnProperty.call(filter, key)) {
+        const element = (filter as any)[key];
+        if (element === undefined) {
+          delete (filter as any)[key]
+        }
+
+      }
+    }
+    this.transactionService.search(filter).then(cat => this.transactions = cat)
   }
 
   async markConfirmedNotDup(id: string) {
     await this.transactionService.markConfirmedNotDup(id)
     this.searchTransactions()
   }
-  
+
   async deleteConfirmedDup(id: string) {
     await this.transactionService.deleteConfirmedDup(id)
     this.searchTransactions()
   }
 
+  async onIgnoreClicked(id: string, on: boolean) {
+    if (on) {
+      await this.transactionService.ignore(id)
+    } else {
+      await this.transactionService.unIgnore(id)
+    }
+    this.searchTransactions()
+  }
 
+  async onHighlightClicked(id: string, level: number) {
+    await this.transactionService.highlight(id, level)
+    this.searchTransactions()
+  }
 
 
 }

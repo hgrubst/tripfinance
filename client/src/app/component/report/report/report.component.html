@@ -2,11 +2,16 @@
 
 From : <input type="date" [(ngModel)]="totalByCategoryFromDateFilter" (change)="generateReports()">
 To : <input type="date" [(ngModel)]="totalByCategoryToDateFilter" (change)="generateReports()">
+<button class="btn btn-link" (click)="setDates('thisMonth')">This month</button>
+<button class="btn btn-link" (click)="setDates('lastMonth')">Last month</button>
+<button class="btn btn-link" (click)="setDates('2MonthsAgo')">2 months ago</button>
+<button class="btn btn-link" (click)="setDates('thisWeek')">This week</button>
+<button class="btn btn-link" (click)="setDates('lastWeek')">Last week</button>
+<button class="btn btn-link" (click)="setDates('2WeeksAgo')">2 weeks ago</button>
 
 <div class="my-2">
     Transactions from {{this.minDateOfFilteredTransactions | date : 'mediumDate'}} to from {{this.maxDateOfFilteredTransactions | date : 'mediumDate'}} ({{numberOfDaysInFilteredPeriod}} days)
 </div>
-
 
 <table class="table" *ngIf="totalByCategoryReport">
     <thead>

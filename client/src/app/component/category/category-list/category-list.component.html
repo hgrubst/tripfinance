@@ -10,12 +10,14 @@
         <tr>
             <th class="col-3">Id</th>
             <th>Name</th>
+            <th>Created at</th>
         </tr>
     </thead>
     <tbody>
         <tr *ngFor="let category of categories">
             <td>{{category.id}}</td>
             <td>{{category.name}}</td>
+            <td>{{category.createdAt | date: 'MMM d, y h:mm:ss a'}}</td>
         </tr>
     </tbody>
 </table>

@@ -10,6 +10,18 @@
         Show potential Dups only
       </label>
 </div>
+<div class="form-check form-check-inline">
+      <input type="checkbox" class="form-check-input" id="showUncategorisedOnly" [(ngModel)]="showUncategorisedOnly" (change)="onRefreshClicked()">
+      <label class="form-check-label" for="showUncategorisedOnly">
+        Show uncategorised only
+      </label>
+</div>
+<select (change)="onRefreshClicked()" name="categoryId" [(ngModel)]="categoryId">
+    <option [value]="category.id" *ngFor="let category of categories">
+        {{category.name}}
+    </option>
+</select>
+
 
 <div>
     <span class="badge rounded-pill bg-success">{{transactions.length}}</span> transactions found
@@ -30,15 +42,15 @@
         </tr>
     </thead>
     <tbody>
-        <tr *ngFor="let transaction of transactions">
-            <td>{{transaction.date | date}}</td>
-            <td>{{transaction.amount | currency}}</td>
-            <td>{{transaction.accountNumber}}</td>
-            <td>{{transaction.transactionType}}</td>
-            <td>{{transaction.transactionDetails}}</td>
-            <td>{{transaction.balance}}</td>
-            <td>{{transaction.merchantName}}</td>
-            <td>{{transaction.importCategory}}</td>
+        <tr *ngFor="let transaction of transactions" [ngClass]="{'bg-info' : transaction.highlight === 1}">
+            <td [ngClass]="{'text-secondary' : transaction.ignore}">{{transaction.date | date}}</td>
+            <td [ngClass]="{'text-secondary' : transaction.ignore}">{{transaction.amount | currency}}</td>
+            <td [ngClass]="{'text-secondary' : transaction.ignore}">{{transaction.accountNumber}}</td>
+            <td [ngClass]="{'text-secondary' : transaction.ignore}">{{transaction.transactionType}}</td>
+            <td [ngClass]="{'text-secondary' : transaction.ignore}">{{transaction.transactionDetails}}</td>
+            <td [ngClass]="{'text-secondary' : transaction.ignore}">{{transaction.balance}}</td>
+            <td [ngClass]="{'text-secondary' : transaction.ignore}">{{transaction.merchantName}}</td>
+            <td [ngClass]="{'text-secondary' : transaction.ignore}">{{transaction.importCategory}}</td>
             <td>
                 <select (change)="onCategorySelected(transaction.id, $event)" [ngModel]="transaction.categoryId">
                     <option [value]="category.id" *ngFor="let category of categories">
@@ -59,6 +71,12 @@
                     <button class="btn btn-warning" (click)="deleteConfirmedDup(transaction.id)"><i class="bi-trash"></i> Duplicate - Remove</button>
                     <button class="btn btn-success" (click)="markConfirmedNotDup(transaction.id)"><i class="bi-repair"></i> Legit - Keep</button>
                 </div>
+            </td>
+            <td>
+                <button *ngIf="transaction.highlight" (click)="onHighlightClicked(transaction.id, 0)" class="btn btn-sm btn-link">Remove Highlight</button>                
+                <button *ngIf="!transaction.highlight" (click)="onHighlightClicked(transaction.id, 1)" class="btn btn-sm btn-link">Highlight</button>                
+                <button *ngIf="transaction.ignore" (click)="onIgnoreClicked(transaction.id, false)" class="btn btn-sm btn-link">Remove Ignore</button>                
+                <button *ngIf="!transaction.ignore" (click)="onIgnoreClicked(transaction.id, true)" class="btn btn-sm btn-link">Ignore</button>                
             </td>
         </tr>
     </tbody>

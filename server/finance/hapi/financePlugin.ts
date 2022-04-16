@@ -1,4 +1,4 @@
-import { Server } from "@hapi/hapi";
+import { Request, ResponseToolkit, Server } from "@hapi/hapi";
 import * as Joi from 'joi';
 import { getLogger } from "log4js";
 import * as categoryHandlers from './categoryHandlers';
@@ -49,12 +49,17 @@ export const financePlugin = {
         server.route({
             path: "/api/finance/transaction",
             method: "GET",
-            handler: transactionHandlers.list,
+            handler: transactionHandlers.search,
             options: {
                 validate: {
                     query: Joi.object({
-                        potentialDups: Joi.boolean()
+                        potentialDups: Joi.boolean(),
+                        uncategorised: Joi.boolean(),
+                        categoryId: Joi.string().uuid(),
                     })
+                },
+                response: {
+                    failAction: failAction
                 }
             }
         })
@@ -100,6 +105,43 @@ export const financePlugin = {
                 }
             }
         })
+        server.route({
+            path: "/api/finance/transaction/{id}/highlight/{level}",
+            method: "PUT",
+            handler: transactionHandlers.highlight,
+            options: {
+                validate: {
+                    params: Joi.object({
+                        id: Joi.string().uuid(),
+                        level: Joi.number().max(5)
+                    })
+                }
+            }
+        })
+        server.route({
+            path: "/api/finance/transaction/{id}/ignore",
+            method: "PUT",
+            handler: transactionHandlers.ignore,
+            options: {
+                validate: {
+                    params: Joi.object({
+                        id: Joi.string().uuid()
+                    })
+                }
+            }
+        })
+        server.route({
+            path: "/api/finance/transaction/{id}/unignore",
+            method: "PUT",
+            handler: transactionHandlers.unIgnore,
+            options: {
+                validate: {
+                    params: Joi.object({
+                        id: Joi.string().uuid()
+                    })
+                }
+            }
+        })
 
 
 
@@ -116,13 +158,15 @@ export const financePlugin = {
             handler: transactionImportHandlers.importTransactions,
             options: {
                 response: {
-                    failAction: async function (request, h, err) {
-                        log.error("Fail Action Error Handling : ", err)
-                        throw err;
-                    }
+                    failAction: failAction
                 }
             }
         })
 
     }
 };
+
+async function failAction(request: Request, h: ResponseToolkit, err: Error | undefined) {
+    log.error("Fail Action Error Handling : ", err)
+    throw err;
+}

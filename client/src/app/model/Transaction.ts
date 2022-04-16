@@ -23,5 +23,8 @@ export interface Transaction {
         balance: Number,
         category: String,
         merchantName: String,
-    }[]
+    }[],
+    highlight: number,
+    ignore: boolean
+
 }

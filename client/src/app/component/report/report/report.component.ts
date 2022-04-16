@@ -49,7 +49,7 @@ export class ReportComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    Promise.all([this.transactionService.getTransactions(), this.categoryService.getCategories()]).then(res => {
+    Promise.all([this.transactionService.search(), this.categoryService.getCategories()]).then(res => {
       this.transactions = res[0]
       this.categories = res[1]
       this.categoriesById = this.categories.reduce((prev, curr) => Object.assign(prev, { [curr.id]: curr }), {})
@@ -62,7 +62,7 @@ export class ReportComponent implements OnInit {
   generateReports() {
     this.totalByCategoryReport = { lines: [], total: { total: 0, count: 0, dailyAvg: 0 } }
 
-    let filteredTransactions = [...this.transactions].filter(t => !!t.category)
+    let filteredTransactions = [...this.transactions].filter(t => !!t.category && !t.ignore)
     if (this.totalByCategoryFromDateFilter) {
       filteredTransactions = filteredTransactions.filter(t => moment(t.date).isSameOrAfter(this.totalByCategoryFromDateFilter))
     }
@@ -74,9 +74,9 @@ export class ReportComponent implements OnInit {
     this.minDateOfFilteredTransactions = filteredTransactions[0].date
     this.maxDateOfFilteredTransactions = filteredTransactions[filteredTransactions.length - 1].date
     this.numberOfDaysInFilteredPeriod = moment(this.maxDateOfFilteredTransactions).diff(this.minDateOfFilteredTransactions, 'days') + 1
-    
+
     const transactionsCategories = uniqBy(filteredTransactions.map(t => t.category), c => c.id)
-    
+
     for (let c of transactionsCategories) {
       const categoryTransactions = orderBy(filteredTransactions.filter(t => t.categoryId === c.id), t => new Date(t.date))
       const minDateOfCategoryTransactions = filteredTransactions[0].date
@@ -97,6 +97,43 @@ export class ReportComponent implements OnInit {
       total: sumBy(filteredTransactions, t => t.amount),
       dailyAvg: sumBy(filteredTransactions, t => t.amount) / (filteredTransactions.length === 0 ? 0 : this.numberOfDaysInFilteredPeriod)
     }
+
+  }
+
+  setDates(filter: 'thisMonth' | 'lastMonth' | '2MonthsAgo' | 'thisWeek' | 'lastWeek' | '2WeeksAgo') {
+    switch (filter) {
+      case 'thisMonth': {
+        this.totalByCategoryFromDateFilter = moment().startOf('month').format('YYYY-MM-DD')
+        this.totalByCategoryToDateFilter = ""
+        break;
+      }
+      case 'lastMonth': {
+        this.totalByCategoryFromDateFilter = moment().subtract(1, 'month').startOf('month').format('YYYY-MM-DD')
+        this.totalByCategoryToDateFilter = moment().subtract(1, 'month').endOf('month').format('YYYY-MM-DD')
+        break;
+      }
+      case '2MonthsAgo': {
+        this.totalByCategoryFromDateFilter = moment().subtract(2, 'month').startOf('month').format('YYYY-MM-DD')
+        this.totalByCategoryToDateFilter = moment().subtract(2, 'month').endOf('month').format('YYYY-MM-DD')
+        break;
+      }
+      case 'thisWeek': {
+        this.totalByCategoryFromDateFilter = moment().startOf('week').format('YYYY-MM-DD')
+        this.totalByCategoryToDateFilter = ""
+        break;
+      }
+      case 'lastWeek': {
+        this.totalByCategoryFromDateFilter = moment().subtract(1, 'week').startOf('week').format('YYYY-MM-DD')
+        this.totalByCategoryToDateFilter = moment().subtract(1, 'week').endOf('week').format('YYYY-MM-DD')
+        break;
+      }
+      case '2WeeksAgo': {
+        this.totalByCategoryFromDateFilter = moment().subtract(2, 'week').startOf('week').format('YYYY-MM-DD')
+        this.totalByCategoryToDateFilter = moment().subtract(2, 'week').endOf('week').format('YYYY-MM-DD')
+        break;
+      }
+    }
+    this.generateReports()
 
   }
 
