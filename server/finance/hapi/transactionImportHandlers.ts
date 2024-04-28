@@ -9,8 +9,11 @@ import { FileTransaction, TransactionImport, TransactionImportStatus } from "../
 
 const log = getLogger("category.finance.transactionImportHandlers")
 
-export async function list(request: Request, h: ResponseToolkit) {
-    const transactionImports = await TransactionImport.find({}).sort({ importedOn: -1 });
+export async function search(request: Request, h: ResponseToolkit) {
+    log.debug("search 0", request.query)
+    const transactionImports = await TransactionImport.find({
+        projectId: request.query.projectId
+    }).sort({ importedOn: -1 });
 
     return transactionImports.map(c => c.toObject())
 }
@@ -37,8 +40,10 @@ const requiredFields: (keyof ParsedTransaction)[] = ["date",
 export async function importTransactions(request: Request, h: ResponseToolkit) {
 
     log.debug("importTransactions : entering")
+    const payload = request.payload as TransactionImportRequest;
 
-    const fileAsString = request.payload.toString()
+    const projectId = payload.projectId;
+    const fileAsString = payload.file.toString()
 
     log.debug("importTransactions : 1", fileAsString.length)
 
@@ -58,6 +63,7 @@ export async function importTransactions(request: Request, h: ResponseToolkit) {
     });
 
     const transactionImport = new TransactionImport({
+        projectId,
         importedOn: new Date()
     })
 
@@ -135,6 +141,7 @@ export async function importTransactions(request: Request, h: ResponseToolkit) {
         if (!confirmedDuplicate) {
             //create a transaction
             const transaction = new Transaction({
+                projectId,
                 date,
                 amount,
                 accountNumber,

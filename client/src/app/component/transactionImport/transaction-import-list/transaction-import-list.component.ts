@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { first } from 'rxjs';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { TransactionImport } from 'src/app/model/TransactionImport';
+import { ProjectService } from 'src/app/service/project/project.service';
 import { TransactionImportService } from 'src/app/service/transactionImport/transaction-import.service';
 
+@UntilDestroy()
 @Component({
   selector: 'app-transaction-import-list',
   templateUrl: './transaction-import-list.component.html',
@@ -11,17 +13,18 @@ import { TransactionImportService } from 'src/app/service/transactionImport/tran
 export class TransactionImportListComponent implements OnInit {
   transactionImports!: TransactionImport[];
 
-  constructor(private transactionImportService: TransactionImportService) { }
+  constructor(private transactionImportService: TransactionImportService, private projectService: ProjectService) {
+    this.projectService.getCurrentProject$().subscribe(p => {
+      this.onRefreshClicked()
+    })
+  }
 
   ngOnInit(): void {
-
-    this.transactionImportService.getTransactionImports().pipe(first()).subscribe(ti => this.transactionImports = ti)
-
   }
 
 
   onRefreshClicked() {
-    this.transactionImportService.getTransactionImports().pipe(first()).subscribe(ti => this.transactionImports = ti)
+    this.transactionImportService.getTransactionImports().then(ti => this.transactionImports = ti)
   }
 
   async onFileSelected(event: any) {

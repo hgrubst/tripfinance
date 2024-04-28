@@ -1,5 +1,10 @@
 import { Component, OnInit } from '@angular/core';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { Project } from 'src/app/model/Project';
+import { ProjectService } from 'src/app/service/project/project.service';
 
+
+@UntilDestroy()
 @Component({
   selector: 'app-sidebar',
   templateUrl: './sidebar.component.html',
@@ -7,9 +12,29 @@ import { Component, OnInit } from '@angular/core';
 })
 export class SidebarComponent implements OnInit {
 
-  constructor() { }
+  projects!: Project[];
+  currentProject!: Project;
+
+  constructor(private projectService: ProjectService) {
+    this.projectService.projects$.pipe(untilDestroyed(this)).subscribe(p => {
+      this.projects = p;
+    });
+    this.projectService.currentProject$.pipe(untilDestroyed(this)).subscribe(p => {
+      this.currentProject = p;
+    });
+  }
 
   ngOnInit(): void {
+    this.projectService.getProjects().then((projects) => {
+      //select first project to initialize the first time
+      if (projects.length > 0) {
+        this.projectService.switchProject(projects[0])
+      }
+    });
+  }
+
+  onProjectClicked(project : Project){
+    this.projectService.switchProject(project);
   }
 
 }

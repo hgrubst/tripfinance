@@ -2,7 +2,7 @@ import { model, Schema, Document } from 'mongoose';
 import * as uuid from 'uuid';
 import { getOrUndefined } from '../../common/utils/objectUtils';
 import { ICategory } from './category';
-import { FileTransaction } from './transactionImport';
+import { IProject } from './project';
 
 export interface ITransaction {
     _id: string,
@@ -30,7 +30,9 @@ export interface ITransaction {
         merchantName: string,
     }[],
     highlight: number,
-    ignore: boolean
+    ignore: boolean,
+    projectId: string,
+    readonly project: IProject,
 }
 
 const schema = new Schema<ITransaction>({
@@ -56,11 +58,13 @@ const schema = new Schema<ITransaction>({
         merchantName: String,
     })], //the details of manually confirmed duplicate transactions 
     highlight: Number,
-    ignore: Boolean
+    ignore: Boolean,
+    projectId: String
 }, { timestamps: true, optimisticConcurrency: true });
 
 //joins
 schema.virtual('category', { ref: 'Category', localField: 'categoryId', foreignField: '_id', justOne: true, get: getOrUndefined })
 schema.virtual('potentialDuplicateOfTransaction', { ref: 'Transaction', localField: 'potentialDuplicateOfTransactionId', foreignField: '_id', justOne: true, get: getOrUndefined })
+schema.virtual('project', { ref: 'Project', localField: 'projectId', foreignField: '_id', justOne: true, get: getOrUndefined })
 
 export const Transaction = model<ITransaction>('Transaction', schema);

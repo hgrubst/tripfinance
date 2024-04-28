@@ -1,7 +1,8 @@
 
 <main>
   <app-sidebar></app-sidebar>
-  <div class="container-fluid m-3">
+  <!-- make sure the view only loads with a current project -->
+  <div class="container-fluid m-3" *ngIf="currentProject$ | async">
     <router-outlet></router-outlet>
   </div>
 </main>

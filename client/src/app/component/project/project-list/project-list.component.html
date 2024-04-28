@@ -1,0 +1,23 @@
+<h1 class="mb-3">Project List</h1>
+
+<div class="mb-3">
+    <button (click)="onAddProjectClicked()" class="btn btn-primary"><i class="bi-plus"></i> Add Project</button>
+    <button (click)="onRefreshClicked()" class="btn btn-secondary ms-3"><i class="bi-arrow-clockwise"></i> Refresh Project</button>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th class="col-3">Id</th>
+            <th>Name</th>
+            <th>Created at</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr *ngFor="let project of projects">
+            <td>{{project.id}}</td>
+            <td>{{project.name}}</td>
+            <td>{{project.createdAt | date: 'MMM d, y h:mm:ss a'}}</td>
+        </tr>
+    </tbody>
+</table>

@@ -3,6 +3,7 @@ import * as Joi from 'joi';
 import { getLogger } from "log4js";
 import * as categoryHandlers from './categoryHandlers';
 import * as transactionHandlers from './transactionHandlers';
+import * as projectHandlers from './projectHandlers';
 import * as transactionImportHandlers from './transactionImportHandlers';
 
 const log = getLogger("category.finance.financePlugin")
@@ -47,12 +48,47 @@ export const financePlugin = {
         })
 
         server.route({
+            path: "/api/finance/project",
+            method: "GET",
+            handler: projectHandlers.list
+        })
+
+        server.route({
+            path: "/api/finance/project",
+            method: "POST",
+            handler: projectHandlers.create,
+            options: {
+                validate: {
+                    payload: Joi.object({
+                        name: Joi.string().required()
+                    })
+                }
+            }
+        })
+        server.route({
+            path: "/api/finance/project/{id}",
+            method: "PUT",
+            handler: projectHandlers.update,
+            options: {
+                validate: {
+                    params: Joi.object({
+                        id: Joi.string().uuid()
+                    }),
+                    payload: Joi.object({
+                        name: Joi.string().required()
+                    })
+                }
+            }
+        })
+
+        server.route({
             path: "/api/finance/transaction",
             method: "GET",
             handler: transactionHandlers.search,
             options: {
                 validate: {
                     query: Joi.object({
+                        projectId: Joi.string().required(),
                         potentialDups: Joi.boolean(),
                         uncategorised: Joi.boolean(),
                         categoryId: Joi.string().uuid(),
@@ -148,7 +184,14 @@ export const financePlugin = {
         server.route({
             path: "/api/finance/transactionImport",
             method: "GET",
-            handler: transactionImportHandlers.list
+            handler: transactionImportHandlers.search,
+            options: {
+                validate: {
+                    query: Joi.object({
+                        projectId: Joi.string().required()
+                    })
+                }
+            }
         })
 
 
@@ -157,6 +200,12 @@ export const financePlugin = {
             method: "POST",
             handler: transactionImportHandlers.importTransactions,
             options: {
+                validate: {
+                    payload: Joi.object({
+                        file: Joi.string(),
+                        projectId: Joi.string()
+                    })
+                },
                 response: {
                     failAction: failAction
                 }

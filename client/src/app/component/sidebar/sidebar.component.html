@@ -4,6 +4,17 @@
       <span class="fs-4"><i class="bi-coin"></i> Trip Finance</span>
     </a>
     <hr>
+    <div class="btn-group" dropdown>
+      <button id="button-basic" dropdownToggle type="button" class="btn btn-secondary dropdown-toggle" aria-controls="dropdown-basic">
+        {{currentProject?.name ?? "No Project selected"}} <span class="caret"></span>
+      </button>
+      <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+        <li role="menuitem" *ngFor="let project of projects">
+          <a class="dropdown-item" (click)="onProjectClicked(project)">{{project.name}}</a>
+        </li>
+      </ul>
+    </div>
+    <hr>
     <ul class="nav nav-pills flex-column mb-auto">
       <li class="nav-item">
         <a routerLink="/report/main" routerLinkActive="active" [routerLinkActiveOptions]="{exact : true}" class="nav-link link-dark">
@@ -13,7 +24,7 @@
       </li>
       <li>
         <a routerLink="/transaction/list" routerLinkActive="active" [routerLinkActiveOptions]="{exact : true}" class="nav-link link-dark">
-          <i class="bi-journal"></i>
+          <i class="bi-list"></i>
           Transactions
         </a>
       </li>
@@ -23,25 +34,19 @@
           Imports
         </a>
       </li>
+      <hr>
       <li class="nav-item">
         <a routerLink="/category/list" routerLinkActive="active" [routerLinkActiveOptions]="{exact : true}" class="nav-link link-dark">
-          <i class="bi-lamp"></i>
+          <i class="bi-tag"></i>
           Categories
+        </a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/project/list" routerLinkActive="active" [routerLinkActiveOptions]="{exact : true}" class="nav-link link-dark">
+          <i class="bi-folder"></i>
+          Projects
         </a>
       </li>
     </ul>
     <hr>
-    <div class="dropdown">
-      <!-- <a href="#" class="d-flex align-items-center link-dark text-decoration-none dropdown-toggle" id="dropdownUser2" data-bs-toggle="dropdown" aria-expanded="false">
-        <img src="https://github.com/mdo.png" alt="" class="rounded-circle me-2" width="32" height="32">
-        <strong>mdo</strong>
-      </a> -->
-      <ul class="dropdown-menu text-small shadow" aria-labelledby="dropdownUser2">
-        <li><a class="dropdown-item" href="#">New project...</a></li>
-        <li><a class="dropdown-item" href="#">Settings</a></li>
-        <li><a class="dropdown-item" href="#">Profile</a></li>
-        <li><hr class="dropdown-divider"></li>
-        <li><a class="dropdown-item" href="#">Sign out</a></li>
-      </ul>
-    </div>
   </div>

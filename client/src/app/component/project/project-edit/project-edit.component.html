@@ -1,0 +1,16 @@
+<div class="modal-header">
+    <h4>Add Project</h4>
+</div>
+<div class="modal-body">
+    <form [formGroup]="projectForm" (submit)="onFormSubmit()">
+
+        <div class="mb-3">
+            <label class="form-label"></label>
+            <input type="text"  class="form-control" placeholder="Name" formControlName="name">
+            <!-- <small id="helpId" class="form-text text-muted">Help text</small> -->
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit</button>
+
+    </form>
+</div>

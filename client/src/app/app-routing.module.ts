@@ -4,6 +4,7 @@ import { CategoryListComponent } from './component/category/category-list/catego
 import { ReportComponent } from './component/report/report/report.component';
 import { TransactionListComponent } from './component/transaction/transaction-list/transaction-list.component';
 import { TransactionImportListComponent } from './component/transactionImport/transaction-import-list/transaction-import-list.component';
+import { ProjectListComponent } from './component/project/project-list/project-list.component';
 
 const routes: Routes = [
 
@@ -22,6 +23,15 @@ const routes: Routes = [
       {
         path: "list",
         component: CategoryListComponent
+      }
+    ],
+  },
+  {
+    path: 'project',
+    children: [
+      {
+        path: "list",
+        component: ProjectListComponent
       }
     ],
   },

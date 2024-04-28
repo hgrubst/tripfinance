@@ -18,6 +18,9 @@ export async function search(request: Request, h: ResponseToolkit) {
     if (_.isBoolean(request.query.uncategorised)) {
         q.where("categoryId").exists(!request.query.uncategorised)
     }
+    if (request.query.projectId) {
+        q.where("projectId").equals(request.query.projectId)
+    }
     if (request.query.categoryId) {
         q.where("categoryId").equals(request.query.categoryId)
     }
@@ -34,7 +37,10 @@ export async function search(request: Request, h: ResponseToolkit) {
 
     q.populate(["potentialDuplicateOfTransaction", "category"])
 
+    log.debug("search 0")
     const transactions = await q.sort({ date: -1 }).exec();
+    
+    log.debug("search 1", transactions)
 
     return transactions.map(c => c.toObject())
 }

@@ -1,12 +1,13 @@
 import { Component, OnInit } from '@angular/core';
-import { BsModalService } from 'ngx-bootstrap/modal';
-import { first } from 'rxjs';
+import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { Category } from 'src/app/model/Category';
+import { Project } from 'src/app/model/Project';
 import { Transaction } from 'src/app/model/Transaction';
 import { CategoryService } from 'src/app/service/category/category.service';
+import { ProjectService } from 'src/app/service/project/project.service';
 import { TransactionService } from 'src/app/service/transaction/transaction.service';
-import { TransactionImportService } from 'src/app/service/transactionImport/transaction-import.service';
 
+@UntilDestroy()
 @Component({
   selector: 'app-transaction-list',
   templateUrl: './transaction-list.component.html',
@@ -20,10 +21,14 @@ export class TransactionListComponent implements OnInit {
   showUncategorisedOnly = false
   categoryId = ""
 
-  constructor(private transactionService: TransactionService, private categoryService: CategoryService) { }
+  constructor(private transactionService: TransactionService, private categoryService: CategoryService, private projectService: ProjectService) {
+    this.projectService.getCurrentProject$().subscribe(p => {
+      this.onRefreshClicked()
+    })
+
+  }
 
   ngOnInit(): void {
-    this.searchTransactions()
     this.categoryService.getCategories().then(cat => this.categories = cat)
   }
 

@@ -1,4 +1,5 @@
 import { Category } from "./Category";
+import { Project } from "./Project";
 
 export interface Transaction {
     id: string,
@@ -25,6 +26,8 @@ export interface Transaction {
         merchantName: String,
     }[],
     highlight: number,
-    ignore: boolean
+    ignore: boolean,
+    projectId : string,
+    project : Project
 
 }

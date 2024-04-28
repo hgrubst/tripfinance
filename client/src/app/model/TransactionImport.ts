@@ -1,3 +1,4 @@
+import { Project } from "./Project"
 
 export enum TransactionImportStatus {
     IMPORTED = "IMPORTED",
@@ -26,5 +27,7 @@ export interface TransactionImport {
     processedCount: number
     duplicatedCount: number
     importedPotentialDupCount: number
-    importedCount: number
+    importedCount: number,
+    projectId : string,
+    project : Project
 }

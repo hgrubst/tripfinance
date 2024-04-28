@@ -2,13 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { Transaction } from 'src/app/model/Transaction';
+import { ProjectService } from '../project/project.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TransactionService {
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private projectService: ProjectService) { }
 
   search(filter?: {
     potentialDups?: boolean,
@@ -17,7 +18,8 @@ export class TransactionService {
     ignore?: boolean,
     categoryId?: string,
   }) {
-    return lastValueFrom(this.http.get<Transaction[]>("/api/finance/transaction", { params: filter ?? {} }))
+    const projectId = this.projectService.getCurrentProject().id;
+    return lastValueFrom(this.http.get<Transaction[]>("/api/finance/transaction", { params: { ...filter, projectId } ?? {} }))
   }
 
   updateTransactionCategory(transactionId: string, categoryId: string) {
