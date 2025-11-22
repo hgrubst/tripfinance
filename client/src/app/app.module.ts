@@ -11,6 +11,7 @@ import { SidebarComponent } from './component/sidebar/sidebar.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { ModalModule } from 'ngx-bootstrap/modal';
+import { TypeaheadModule } from 'ngx-bootstrap/typeahead';
 import { CategoryEditComponent } from './component/category/category-edit/category-edit.component';
 import { ReportComponent } from './component/report/report/report.component';
 import { TransactionListComponent } from './component/transaction/transaction-list/transaction-list.component';
@@ -37,7 +38,8 @@ import { ProjectEditComponent } from './component/project/project-edit/project-e
     ReactiveFormsModule,
     FormsModule,
     ModalModule.forRoot(),
-    BsDropdownModule.forRoot()
+    BsDropdownModule.forRoot(),
+    TypeaheadModule.forRoot(),
   ],
   providers: [],
   bootstrap: [AppComponent]

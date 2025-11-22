@@ -54,6 +54,13 @@ const schema = new Schema<ITransactionImport>({
     parseErrors: Schema.Types.Mixed,
 }, { timestamps: true, optimisticConcurrency: true });
 
+schema.virtual('earliestTransaction').get(function (this: ITransactionImport) {
+    return ((this.fileTransactions ?? [])).sort((a, b) => a.date.getTime() - b.date.getTime())[0]?.date;
+})
+schema.virtual('latestTransaction').get(function (this: ITransactionImport) {
+    return ((this.fileTransactions ?? [])).sort((a, b) => b.date.getTime() - a.date.getTime())[0]?.date;
+})
+
 schema.virtual('processedCount').get(function (this: ITransactionImport) {
     return ((this.fileTransactions ?? [])).length
 })

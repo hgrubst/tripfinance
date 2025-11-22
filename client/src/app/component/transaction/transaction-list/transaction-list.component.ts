@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
+import { TypeaheadMatch } from 'ngx-bootstrap/typeahead';
 import { Category } from 'src/app/model/Category';
 import { Project } from 'src/app/model/Project';
 import { Transaction } from 'src/app/model/Transaction';
@@ -16,6 +17,7 @@ import { TransactionService } from 'src/app/service/transaction/transaction.serv
 export class TransactionListComponent implements OnInit {
 
   transactions!: Transaction[];
+  suggestedCategories: { [transactionId: string]: Category } = {};
   categories!: Category[];
   showPotentialDupsOnly = false
   showUncategorisedOnly = false
@@ -25,7 +27,6 @@ export class TransactionListComponent implements OnInit {
     this.projectService.getCurrentProject$().subscribe(p => {
       this.onRefreshClicked()
     })
-
   }
 
   ngOnInit(): void {
@@ -38,7 +39,8 @@ export class TransactionListComponent implements OnInit {
   }
 
   async onCategorySelected(transactionId: string, event: Event) {
-    this.transactionService.updateTransactionCategory(transactionId, (event.target as any).value)
+    const transaction = await this.transactionService.updateTransactionCategory(transactionId, (event.target as any).value);
+    this.refreshTransaction(transactionId, transaction)
   }
 
   private searchTransactions() {
@@ -46,18 +48,15 @@ export class TransactionListComponent implements OnInit {
       potentialDups: this.showPotentialDupsOnly,
       uncategorised: this.showUncategorisedOnly ? true : undefined,
       categoryId: this.categoryId || undefined
-    }
-    for (const key in filter) {
-      if (Object.prototype.hasOwnProperty.call(filter, key)) {
-        const element = (filter as any)[key];
-        if (element === undefined) {
-          delete (filter as any)[key]
-        }
-
-      }
-    }
-    this.transactionService.search(filter).then(cat => this.transactions = cat)
+    } as { [key: string]: any }
+    filter = Object.keys(filter).filter(k => filter[k] !== undefined).reduce((prev, curr) => Object.assign(prev, { [curr]: filter[curr] }), {})
+    this.transactionService.search(filter).then(fetchedTransactions => {
+      this.transactions = fetchedTransactions;
+      this.suggestedCategories = fetchedTransactions.filter(t => !t.categoryId).reduce((prev, curr) => Object.assign(prev, { [curr.id]: this.transactionService.getSuggestedTransactionCategory(curr, this.categories) }), {})
+    })
   }
+
+
 
   async markConfirmedNotDup(id: string) {
     await this.transactionService.markConfirmedNotDup(id)
@@ -83,5 +82,16 @@ export class TransactionListComponent implements OnInit {
     this.searchTransactions()
   }
 
+  async onAcceptSuggestedCategoryClicked(transaction: typeof this.transactions[0]) {
+    const response = await this.transactionService.updateTransactionCategory(transaction.id, this.suggestedCategories[transaction.id]?.id);
+    // await this.searchTransactions();
+    this.refreshTransaction(transaction.id, response)
+    delete this.suggestedCategories[transaction.id];
+  }
+
+  refreshTransaction(transactionId: string, newTransaction: Transaction) {
+    const index = this.transactions.findIndex(t => t.id === transactionId);
+    this.transactions.splice(index, 1, newTransaction)
+  }
 
 }

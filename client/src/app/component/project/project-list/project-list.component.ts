@@ -23,7 +23,12 @@ export class ProjectListComponent implements OnInit {
     const modal = this.modalService.show(ProjectEditComponent, {
       class: "modal-lg",
       initialState: {
-        project: undefined
+        project: {
+          id : "",
+          name : "",
+          createdAt: new Date(),
+          updatedAt : new Date()
+        }
       }
     })
 
@@ -32,6 +37,18 @@ export class ProjectListComponent implements OnInit {
     })
   }
 
+  onProjectEdit(project : Project){
+    const modal = this.modalService.show(ProjectEditComponent, {
+      class: "modal-lg",
+      initialState: {
+        project
+      }
+    })
+
+    modal.onHide?.subscribe(() => {
+      this.onRefreshClicked()
+    })
+  }
 
   onRefreshClicked() {
     this.projectService.getProjects().then(p => this.projects = p)

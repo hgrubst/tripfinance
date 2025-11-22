@@ -29,11 +29,13 @@ export class ProjectEditComponent implements OnInit {
 
   async onFormSubmit() {
     if (this.projectForm.valid) {
-      await this.projectService.createProject(this.projectForm.value)
-      
+      if (this.project.id) {
+        await this.projectService.updateProject(this.project.id, this.projectForm.value)
+      } else {
+        await this.projectService.createProject(this.projectForm.value)
+      }
+
       this.modal.hide()
-
-
     }
   }
 }

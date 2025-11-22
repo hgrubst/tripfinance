@@ -57,6 +57,20 @@
                             {{category.name}}
                         </option>
                     </select>
+
+                    <!-- perf is not good when putting this. Using normal select for now -->
+                    <!-- <input [(ngModel)]="typeAheadCategoryModel[transaction.id]"
+                    [typeahead]="categories"
+                    typeaheadOptionField="name"
+                    [typeaheadMinLength]="0"
+                    [isAnimated]="true"
+                    (typeaheadOnSelect)="onCategorySelected1(transaction.id, $event)"
+                    class="form-control"> -->
+
+                    <div class="my-1" *ngIf="suggestedCategories[transaction.id] && !transaction.categoryId">
+                        <i>{{suggestedCategories[transaction.id].name}}</i>
+                        <button class="btn btn-success btn-sm mx-2" (click)="onAcceptSuggestedCategoryClicked(transaction)"><i class="bi-check"></i> Yes - Accept</button>
+                    </div>
     
                     <div class="alert alert-info" *ngIf="transaction.potentialDuplicateOfTransactionId">
                         This is a potential duplicate of transaction  : 

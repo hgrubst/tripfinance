@@ -28,6 +28,8 @@ export interface TransactionImport {
     duplicatedCount: number
     importedPotentialDupCount: number
     importedCount: number,
+    earliestTransaction ?: Date,
+    latestTransaction ?: Date,
     projectId : string,
     project : Project
 }

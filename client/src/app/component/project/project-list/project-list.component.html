@@ -11,6 +11,7 @@
             <th class="col-3">Id</th>
             <th>Name</th>
             <th>Created at</th>
+            <th>Action</th>
         </tr>
     </thead>
     <tbody>
@@ -18,6 +19,7 @@
             <td>{{project.id}}</td>
             <td>{{project.name}}</td>
             <td>{{project.createdAt | date: 'MMM d, y h:mm:ss a'}}</td>
+            <td><button class="btn btn-primary" role="button" (click)="onProjectEdit(project)"><i class="bi bi-pencil-square"></i></button></td>
         </tr>
     </tbody>
 </table>

@@ -27,8 +27,9 @@ export class SidebarComponent implements OnInit {
   ngOnInit(): void {
     this.projectService.getProjects().then((projects) => {
       //select first project to initialize the first time
-      if (projects.length > 0) {
-        this.projectService.switchProject(projects[0])
+      const projectToSelect = this.projectService.getDefaultProject(projects)
+      if (projectToSelect) {
+        this.projectService.switchProject(projectToSelect)
       }
     });
   }

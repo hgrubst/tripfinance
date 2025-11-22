@@ -13,6 +13,7 @@
         <tr>
             <th>Id</th>
             <th>Imported On</th>
+            <th>Transaction From/To</th>
             <th>Imported</th>
             <th>Potential Dups</th>
             <th>Duplicates</th>
@@ -22,6 +23,7 @@
         <tr *ngFor="let transactionImport of transactionImports">
             <td>{{transactionImport.id}}</td>
             <td>{{transactionImport.importedOn | date:'medium'}}</td>
+            <td>{{transactionImport.earliestTransaction | date:'dd/MM/YYYY'}} - {{transactionImport.latestTransaction | date:'dd/MM/YYYY'}}</td>
             <td>{{transactionImport.importedCount}}/{{transactionImport.processedCount}}</td>
             <td>{{transactionImport.importedPotentialDupCount}}</td>
             <td>{{transactionImport.duplicatedCount}}</td>
